@@ -19,6 +19,24 @@ func (a *app) handler() http.Handler {
 				"uptime": time.Since(startedAt).Seconds(),
 			})
 		},
+		Ready: func(w http.ResponseWriter, r *http.Request) {
+			storeMode := "memory"
+			if a.store != nil {
+				storeMode = "redis"
+				if err := a.store.Ping(r.Context()); err != nil {
+					utils.WriteJSON(w, http.StatusServiceUnavailable, map[string]any{
+						"status": "degraded",
+						"store":  storeMode,
+						"error":  err.Error(),
+					})
+					return
+				}
+			}
+			utils.WriteJSON(w, http.StatusOK, map[string]any{
+				"status": "ready",
+				"store":  storeMode,
+			})
+		},
 		GoogleStatus: func(w http.ResponseWriter, r *http.Request) {
 			utils.WriteJSON(w, http.StatusOK, map[string]bool{"enabled": a.cfg.GoogleClientID != "" && a.cfg.GoogleSecret != ""})
 		},

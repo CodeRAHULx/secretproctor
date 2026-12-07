@@ -71,6 +71,14 @@ func (s *Redis) Close() error {
 	return s.client.Close()
 }
 
+// Ping verifies Redis connectivity for readiness checks.
+func (s *Redis) Ping(ctx context.Context) error {
+	if s == nil {
+		return nil
+	}
+	return s.client.Ping(ctx).Err()
+}
+
 func (s *Redis) LockRoom(ctx context.Context, roomID string) (func(), error) {
 	if s == nil {
 		return func() {}, nil
@@ -79,6 +87,8 @@ func (s *Redis) LockRoom(ctx context.Context, roomID string) (func(), error) {
 	token := randomToken()
 	deadline := time.NewTimer(5 * time.Second)
 	defer deadline.Stop()
+	retryTimer := time.NewTimer(50 * time.Millisecond)
+	defer retryTimer.Stop()
 	for {
 		acquired, err := s.client.SetNX(ctx, key, token, time.Minute).Result()
 		if err != nil {
@@ -91,12 +101,19 @@ func (s *Redis) LockRoom(ctx context.Context, roomID string) (func(), error) {
 				_ = s.client.Eval(unlockCtx, `if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) else return 0 end`, []string{key}, token).Err()
 			}, nil
 		}
+		if !retryTimer.Stop() {
+			select {
+			case <-retryTimer.C:
+			default:
+			}
+		}
+		retryTimer.Reset(50 * time.Millisecond)
 		select {
 		case <-ctx.Done():
 			return nil, ctx.Err()
 		case <-deadline.C:
 			return nil, errors.New("room coordination lock timed out")
-		case <-time.After(50 * time.Millisecond):
+		case <-retryTimer.C:
 		}
 	}
 }

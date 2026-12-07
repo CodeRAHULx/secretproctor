@@ -13,7 +13,7 @@ import (
 	"securemeet/backend/internal/validation"
 )
 
-func (a *app) startDetector() {
+func (a *app) startDetector(ctx context.Context) {
 	if _, err := os.Stat(a.cfg.DetectorPath); err != nil {
 		logDetectorDisabled()
 		return
@@ -22,8 +22,13 @@ func (a *app) startDetector() {
 		ticker := time.NewTicker(time.Second)
 		defer ticker.Stop()
 		a.scanDetector()
-		for range ticker.C {
-			a.scanDetector()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				a.scanDetector()
+			}
 		}
 	}()
 }
@@ -96,6 +101,7 @@ func (a *app) telemetryStream(w http.ResponseWriter, r *http.Request) {
 		a.mu.Unlock()
 	}()
 
+	_ = http.NewResponseController(w).SetWriteDeadline(time.Time{})
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache")
 	w.Header().Set("Connection", "keep-alive")

@@ -11,6 +11,7 @@ import (
 )
 
 type Config struct {
+	Env               string
 	Port              string
 	Host              string
 	SessionSecret     []byte
@@ -30,9 +31,16 @@ func Load() (Config, error) {
 		return Config{}, err
 	}
 
+	appEnv := strings.ToLower(env("APP_ENV", env("NODE_ENV", "development")))
+	defaultHost := "127.0.0.1"
+	if appEnv == "production" {
+		defaultHost = "0.0.0.0"
+	}
+
 	cfg := Config{
+		Env:               appEnv,
 		Port:              env("PORT", "3000"),
-		Host:              env("HOST", "127.0.0.1"),
+		Host:              env("HOST", defaultHost),
 		FrontendURL:       strings.TrimRight(env("FRONTEND_URL", "http://localhost:5173"), "/"),
 		GoogleClientID:    os.Getenv("GOOGLE_CLIENT_ID"),
 		GoogleSecret:      os.Getenv("GOOGLE_CLIENT_SECRET"),
@@ -51,13 +59,19 @@ func Load() (Config, error) {
 	if cfg.FrontendURL != "" {
 		cfg.AllowedOrigins[cfg.FrontendURL] = true
 	}
+	const devSecret = "securemeet-local-development-only-secret"
 	if secret := os.Getenv("SESSION_SECRET"); secret != "" {
 		cfg.SessionSecret = []byte(secret)
+	} else if appEnv == "production" {
+		return cfg, errors.New("SESSION_SECRET must be set in production")
 	} else {
-		cfg.SessionSecret = []byte("securemeet-local-development-only-secret")
+		cfg.SessionSecret = []byte(devSecret)
 	}
 	if len(cfg.SessionSecret) < 32 {
 		return cfg, errors.New("SESSION_SECRET must contain at least 32 characters")
+	}
+	if appEnv == "production" && string(cfg.SessionSecret) == devSecret {
+		return cfg, errors.New("SESSION_SECRET must not use the development default in production")
 	}
 	if cfg.GoogleRedirectURI == "" {
 		cfg.GoogleRedirectURI = "http://localhost:3000/api/auth/google/callback"

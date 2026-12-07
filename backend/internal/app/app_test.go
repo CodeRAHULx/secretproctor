@@ -107,10 +107,33 @@ func TestHealthRouteAndMethodMismatch(t *testing.T) {
 		t.Fatalf("health response = %d %s", health.Code, health.Body)
 	}
 
+	ready := httptest.NewRecorder()
+	a.handler().ServeHTTP(ready, httptest.NewRequest(http.MethodGet, "/api/ready", nil))
+	if ready.Code != http.StatusOK || !strings.Contains(ready.Body.String(), `"status":"ready"`) {
+		t.Fatalf("ready response = %d %s", ready.Code, ready.Body)
+	}
+
 	wrongMethod := httptest.NewRecorder()
 	a.handler().ServeHTTP(wrongMethod, httptest.NewRequest(http.MethodGet, "/api/session/create", nil))
 	if wrongMethod.Code != http.StatusNotFound {
 		t.Fatalf("wrong method status = %d, want %d", wrongMethod.Code, http.StatusNotFound)
+	}
+}
+
+func TestConfigProductionRequiresStrongSessionSecret(t *testing.T) {
+	t.Setenv("APP_ENV", "production")
+	t.Setenv("SESSION_SECRET", "")
+	if _, err := config.Load(); err == nil {
+		t.Fatal("expected error when SESSION_SECRET is unset in production")
+	}
+
+	t.Setenv("SESSION_SECRET", "prod-session-secret-with-at-least-32-chars")
+	cfg, err := config.Load()
+	if err != nil {
+		t.Fatalf("expected valid production config, got %v", err)
+	}
+	if cfg.Host != "0.0.0.0" {
+		t.Fatalf("expected Host=0.0.0.0 in production, got %q", cfg.Host)
 	}
 }
 

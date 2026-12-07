@@ -72,6 +72,9 @@ func Run() error {
 	if err != nil {
 		return err
 	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
 	a := newApp(cfg)
 	if cfg.RedisURL != "" {
 		var err error
@@ -85,37 +88,36 @@ func Run() error {
 		}
 		defer a.store.Close()
 	}
-	a.startDetector()
+	a.startDetector(ctx)
 
 	server := &http.Server{
 		Addr:              cfg.Host + ":" + cfg.Port,
 		Handler:           a.handler(),
 		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      30 * time.Second,
 		IdleTimeout:       2 * time.Minute,
 		MaxHeaderBytes:    1 << 20,
 	}
 	serverErrors := make(chan error, 1)
 	go func() {
-		log.Printf("SecureMeet Go server listening on http://%s", server.Addr)
+		log.Printf("SecureMeet Go server listening on http://%s (env=%s)", server.Addr, cfg.Env)
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			serverErrors <- err
 		}
 	}()
 
-	stop := make(chan os.Signal, 1)
-	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
-	defer signal.Stop(stop)
 	select {
 	case err := <-serverErrors:
 		if a.redisEventsCancel != nil {
 			a.redisEventsCancel()
 		}
 		return fmt.Errorf("HTTP server: %w", err)
-	case <-stop:
+	case <-ctx.Done():
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	if err := server.Shutdown(ctx); err != nil {
+	if err := server.Shutdown(shutdownCtx); err != nil {
 		return fmt.Errorf("graceful shutdown: %w", err)
 	}
 	if a.redisEventsCancel != nil {

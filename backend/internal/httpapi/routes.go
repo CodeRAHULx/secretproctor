@@ -14,6 +14,7 @@ func newAPI(handlers Handlers) http.Handler {
 	}
 	endpoints := map[string]map[string]http.HandlerFunc{
 		"/api/health":               get(handlers.Health),
+		"/api/ready":                get(handlers.Ready),
 		"/api/auth/google/status":   get(handlers.GoogleStatus),
 		"/api/auth/google":          get(handlers.GoogleAuth),
 		"/api/auth/google/callback": get(handlers.GoogleCallback),
