@@ -96,8 +96,19 @@ Stop it with `docker compose down`.
 - The native C++ detector scans only the machine running the Go backend. It is optional and is not a remote-device scanner.
 - Reports are signals, not proof of cheating. The backend does not terminate operating-system processes.
 
+## Production & Docker
+
+Build and run the full production stack (React static bundle + distroless Go API + Redis) via Docker Compose:
+
+```powershell
+docker compose up --build -d
+```
+
+- Liveness probe: `GET /api/health`
+- Readiness probe (verifies Redis when configured): `GET /api/ready`
+- When `APP_ENV=production`, `SESSION_SECRET` (minimum 32 characters) is strictly required and the server binds to `0.0.0.0` by default.
+
 ## Notes
 
-- The project is currently intended for local development; deployment configurations have been removed.
 - Google sign-in works only when its OAuth client settings are supplied. Guest meeting flows do not require Google credentials.
 - WebRTC uses peer-to-peer signaling and does not include a media server or TURN service.
