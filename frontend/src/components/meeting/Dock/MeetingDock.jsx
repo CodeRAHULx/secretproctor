@@ -9,7 +9,6 @@ import {
   LayoutDashboard,
   Shield,
   PhoneOff,
-  Sparkles
 } from 'lucide-react';
 
 export function MeetingDock({
@@ -114,18 +113,6 @@ export function MeetingDock({
         </button>
       </div>
 
-      <div className="dock-right">
-        {meeting.aiConfigured && (
-          <button
-            className="dock-icon-btn ai-memo-dock-btn"
-            onClick={() => { meeting.generateMemo(); onToggleSidebar('chat'); }}
-            title="Generate AI Meeting Memo"
-            aria-label="Generate AI Memo"
-          >
-            <Sparkles size={18} strokeWidth={2} />
-          </button>
-        )}
-      </div>
     </footer>
   );
 }

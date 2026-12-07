@@ -71,18 +71,6 @@ export const api = {
     body: JSON.stringify(body)
   }),
 
-  // AI Features: Translate & Summarize
-  aiTranslate: (body) => request('/api/ai/translate', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body)
-  }),
-  aiMemo: (body) => request('/api/ai/memo', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body)
-  }),
-
   // Proctoring & Forensics
   reportTelemetry: (body) => request('/api/telemetry/report', {
     method: 'POST',
@@ -90,11 +78,6 @@ export const api = {
     body: JSON.stringify(body)
   }),
   saveAudit: (body) => request('/api/audit/save', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body)
-  }),
-  killThreat: (body) => request('/api/threat/kill', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body)

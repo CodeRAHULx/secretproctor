@@ -1,12 +1,11 @@
 import React from 'react';
 import { Button } from '../../common/Button';
-import { Users, Copy, Check, Sparkles } from 'lucide-react';
+import { Users, Copy, Check } from 'lucide-react';
 
 export function WaitingTile({
   sessionId,
   onCopyLink,
-  linkCopied = false,
-  aiConfigured = false
+  linkCopied = false
 }) {
   return (
     <div className="waiting-tile">
@@ -32,12 +31,6 @@ export function WaitingTile({
             )}
           </Button>
         </div>
-        {aiConfigured && (
-          <div className="waiting-ai-note">
-            <Sparkles size={14} strokeWidth={2} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '6px', color: 'var(--gm-blue)' }} />
-            <span>AI Translation & Meeting Memo ready when others join</span>
-          </div>
-        )}
       </div>
     </div>
   );

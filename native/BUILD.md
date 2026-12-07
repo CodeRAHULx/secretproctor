@@ -80,20 +80,10 @@ chmod +x build.sh
 
 **Output:** `native/bin/display_affinity_detector`
 
-## Railway Deployment (Linux)
+## Run with the Go backend
 
-The native detector will be compiled automatically during Railway deployment.
-
-**Build Process:**
-1. Install build dependencies (see `nixpacks.toml`)
-2. Compile native detector with CMake
-3. Backend auto-detects the binary
-
-**To test locally with Docker:**
-```bash
-docker build -t securemeet .
-docker run -p 3000:3000 securemeet
-```
+The Go backend looks for the native executable at `native/bin` by default. You can
+override this location with `DETECTOR_PATH`.
 
 ## Testing the Detector
 
@@ -138,7 +128,7 @@ Run the detector manually:
 ### Windows
 - **Full display affinity detection** using `GetWindowDisplayAffinity()`
 - Detects windows with `WDA_EXCLUDEFROMCAPTURE` (0x11) flag
-- Example: AI assistants like Claude, ChatGPT that hide from screen capture
+- Detects windows configured to evade screen capture
 
 ### Linux
 - **X11 only** - Wayland doesn't allow window enumeration (security model)
@@ -175,25 +165,16 @@ chmod +x native/bin/display_affinity_detector
 ```
 
 ### Binary not detected by backend
-The backend auto-detects:
+The Go backend checks for:
 1. `native/bin/display_affinity_detector.exe` (Windows)
 2. `native/bin/display_affinity_detector` (Linux/macOS)
 
 Check logs:
 ```
-[NativeWatchdogService] Platform: linux
-[NativeWatchdogService] Detector type: native-cross-platform
+Native detector scan started
 ```
 
 ## What Gets Detected
-
-### AI Assistants
-- ChatGPT desktop app
-- Claude desktop app  
-- GitHub Copilot
-- Microsoft Copilot
-- Cursor IDE
-- Windsurf IDE
 
 ### Screen Recording
 - OBS Studio

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button } from '../common/Button';
-import { Video, Bot, Shield, MessageSquare, BarChart3, Zap } from 'lucide-react';
+import { Video, Shield, BarChart3, Zap } from 'lucide-react';
 
 export function LandingPage({ onStartMeeting, onJoinMeeting, onSignIn }) {
   return (
@@ -21,11 +21,11 @@ export function LandingPage({ onStartMeeting, onJoinMeeting, onSignIn }) {
         <div className="landing-container">
           <section className="hero-section">
             <h1 className="hero-title">
-              Secure video meetings with AI-powered understanding
+              Secure video meetings with clear, client-visible integrity signals
             </h1>
             <p className="hero-subtitle">
-              Professional video conferencing with real-time AI assistance, automated meeting summaries,
-              and advanced security monitoring for interviews, exams, and sensitive discussions.
+              Browser-based video conferencing with chat, screen sharing, client telemetry,
+              and transparent integrity reporting for interviews, exams, and sensitive discussions.
             </p>
             <div className="hero-actions">
               <Button variant="primary" size="lg" onClick={onStartMeeting}>
@@ -49,26 +49,10 @@ export function LandingPage({ onStartMeeting, onJoinMeeting, onSignIn }) {
 
               <div className="feature-card">
                 <div className="feature-icon">
-                  <Bot size={32} strokeWidth={1.5} />
-                </div>
-                <h3>AI Meeting Assistant</h3>
-                <p>Automatic transcription, real-time translation, intelligent summaries, and contextual insights during calls.</p>
-              </div>
-
-              <div className="feature-card">
-                <div className="feature-icon">
                   <Shield size={32} strokeWidth={1.5} />
                 </div>
                 <h3>Security & Proctoring</h3>
                 <p>Advanced monitoring for online exams and interviews with threat detection, audit logs, and compliance reporting.</p>
-              </div>
-
-              <div className="feature-card">
-                <div className="feature-icon">
-                  <MessageSquare size={32} strokeWidth={1.5} />
-                </div>
-                <h3>Live Translation</h3>
-                <p>Break language barriers with real-time message translation supporting 15+ languages.</p>
               </div>
 
               <div className="feature-card">
@@ -94,7 +78,7 @@ export function LandingPage({ onStartMeeting, onJoinMeeting, onSignIn }) {
             <div className="use-case-list">
               <div className="use-case-item">
                 <strong>Remote Interviews</strong>
-                <span>Conduct professional interviews with recording, AI notes, and candidate assessment tools.</span>
+                <span>Conduct professional interviews with live chat and exportable integrity reports.</span>
               </div>
               <div className="use-case-item">
                 <strong>Online Exams</strong>
@@ -102,11 +86,11 @@ export function LandingPage({ onStartMeeting, onJoinMeeting, onSignIn }) {
               </div>
               <div className="use-case-item">
                 <strong>Team Meetings</strong>
-                <span>Collaborate with teammates using HD video, screen sharing, and AI-generated meeting summaries.</span>
+                <span>Collaborate with teammates using HD video, screen sharing, and live chat.</span>
               </div>
               <div className="use-case-item">
                 <strong>Client Calls</strong>
-                <span>Professional client communication with translation, transcription, and automatic follow-up notes.</span>
+                <span>Professional client communication with HD video, screen sharing, and live chat.</span>
               </div>
             </div>
           </section>
@@ -115,7 +99,7 @@ export function LandingPage({ onStartMeeting, onJoinMeeting, onSignIn }) {
 
       <footer className="landing-footer">
         <div className="landing-container">
-          <p>&copy; 2026 SecureMeet. Professional video conferencing with AI.</p>
+          <p>SecureMeet. Professional video conferencing with transparent integrity reporting.</p>
         </div>
       </footer>
     </div>

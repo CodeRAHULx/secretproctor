@@ -162,7 +162,6 @@ export function VideoGrid({ meeting, onCopyLink, linkCopied }) {
             sessionId={meeting.session?.sessionId}
             onCopyLink={onCopyLink}
             linkCopied={linkCopied}
-            aiConfigured={meeting.aiConfigured}
           />
         </div>
       )}

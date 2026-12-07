@@ -1,20 +1,17 @@
 {
   "name": "securemeet",
   "version": "1.0.0",
-  "description": "AI-Shielded Real-Time Video Interview & Anti-Cheat Proctoring Platform (MVC Architecture)",
+  "description": "Local React/WebRTC meeting app with a Go API and native C++ detector",
   "scripts": {
-    "start": "node backend/server.js",
     "dev": "npm run dev --prefix frontend",
-    "build": "npm run build --prefix frontend",
-    "build:native": "native\\build.bat"
+    "build": "npm run build --prefix frontend"
   },
   "keywords": [
     "webrtc",
     "proctoring",
     "interview",
     "anti-cheat",
-    "screen-capture",
-    "mvc"
+    "screen-capture"
   ],
   "author": "Antigravity Engineering",
   "license": "MIT"

@@ -1,25 +1,25 @@
 import React from 'react';
 import {
   X,
-  Zap,
   Check,
   AlertCircle,
-  FileText,
   Download,
-  Shield,
-  Clock,
-  Info
 } from 'lucide-react';
 
-function DetectionTab({ threat, checks, onKillThreat }) {
+function DetectionTab({ threat, checks, nativeDetectorStatus }) {
   return (
     <div className="guard-body">
       <section className={`status-card ${threat ? 'danger-card' : ''}`}>
         <div className="status-header">
           <span className={`status-pulse ${threat ? 'pulse-red' : 'pulse-green'}`} />
-          <b>{threat ? 'Hidden Window (Evasion) Detected' : 'Display Feed Verified Clean'}</b>
+          <b>{threat ? 'Native-host detection reported' : `Native detector: ${nativeDetectorStatus}`}</b>
         </div>
-        <span>{threat ? 'Process using WDA_EXCLUDEFROMCAPTURE to evade capture.' : 'Continuous display affinity scanner active (1000ms polling).'}</span>
+        <span>
+          {threat
+            ? 'A native detector running on the backend host reported this signal.'
+            : 'No current native-host detection. The native detector observes only the machine where the backend runs.'}
+          {' '}Browser checks are limited telemetry reported by this browser; the server cannot inspect a remote device.
+        </span>
       </section>
 
       {threat && (
@@ -37,18 +37,10 @@ function DetectionTab({ threat, checks, onKillThreat }) {
             <dd className="incident-path">{threat.path || 'Unknown location'}</dd>
           </dl>
 
-          <button
-            className="btn-terminate-threat"
-            onClick={() => onKillThreat(threat.pid, threat.hwnd)}
-            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
-          >
-            <Zap size={14} strokeWidth={2} />
-            <span>Terminate Cheat Process</span>
-          </button>
         </section>
       )}
 
-      <h4>Client Integrity Signals</h4>
+      <h4>Client-reported Browser Checks</h4>
       <div className="checks-list">
         {checks.map(([name, value, state]) => (
           <div className={`check-item ${state}`} key={name}>
@@ -120,8 +112,8 @@ function SessionTab({ meeting }) {
 
       <div className="summary-card">
         <span>Security Layer</span>
-        <b>Native Win32 Display Affinity Hook</b>
-        <small>Real-time protection against invisible overlay windows.</small>
+        <b>Native C++ detector (backend host)</b>
+        <small>Observes the backend machine only; it cannot inspect remote participants' devices.</small>
       </div>
     </div>
   );
@@ -162,7 +154,7 @@ export function SecurityPanel({ tab, setTab, threat, meeting, onClose }) {
         <DetectionTab
           threat={threat}
           checks={meeting.checks}
-          onKillThreat={meeting.killActiveThreat}
+          nativeDetectorStatus={meeting.nativeDetectorStatus}
         />
       )}
 

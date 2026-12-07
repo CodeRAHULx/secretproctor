@@ -1,18 +1,13 @@
 import React from 'react';
-import { Card } from '../../common/Card';
 import { Badge } from '../../common/Badge';
 import { Button } from '../../common/Button';
 import { Avatar } from '../../common/Avatar';
 import {
   X,
   AlertTriangle,
-  Zap,
   Users,
   ShieldCheck,
   Download,
-  Activity,
-  CheckCircle2,
-  AlertCircle
 } from 'lucide-react';
 
 export function HostDashboard({ meeting, onClose }) {
@@ -35,9 +30,9 @@ export function HostDashboard({ meeting, onClose }) {
         {/* Metrics Grid */}
         <div className="host-metrics-grid">
           <div className="metric-box">
-            <span className="metric-label">TRUST SCORE</span>
-            <strong className={`metric-value ${meeting.trust < 70 ? 'danger' : 'success'}`}>
-              {meeting.trust}%
+            <span className="metric-label">BROWSER CHECKS</span>
+            <strong className={`metric-value ${meeting.checks.some(([, , state]) => state === 'fail') ? 'danger' : 'success'}`}>
+              {meeting.checks.filter(([, , state]) => state === 'fail').length} flagged
             </strong>
           </div>
           <div className="metric-box">
@@ -45,14 +40,14 @@ export function HostDashboard({ meeting, onClose }) {
             <strong className="metric-value">{participantCount}</strong>
           </div>
           <div className="metric-box">
-            <span className="metric-label">ACTIVE THREATS</span>
+            <span className="metric-label">HOST DETECTIONS</span>
             <strong className={`metric-value ${threatCount > 0 ? 'danger' : 'safe'}`}>
               {threatCount}
             </strong>
           </div>
           <div className="metric-box">
-            <span className="metric-label">WATCHDOG</span>
-            <strong className="metric-value success">Active</strong>
+            <span className="metric-label">NATIVE SCANNER</span>
+            <strong className="metric-value">{meeting.nativeDetectorStatus}</strong>
           </div>
         </div>
 
@@ -62,7 +57,7 @@ export function HostDashboard({ meeting, onClose }) {
             <div className="section-head">
               <h3 style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--gm-red)' }}>
                 <AlertTriangle size={18} strokeWidth={2} />
-                Active Cheat / Stealth Detections
+                Native detections on backend host
               </h3>
               <Badge variant="danger">{threatCount} detected</Badge>
             </div>
@@ -80,15 +75,6 @@ export function HostDashboard({ meeting, onClose }) {
                 <p className="threat-desc">
                   {threat.details || 'Window using WDA_EXCLUDEFROMCAPTURE to hide content from screen sharing/recording.'}
                 </p>
-                <Button
-                  variant="danger"
-                  size="sm"
-                  onClick={() => meeting.killActiveThreat(threat.pid, threat.hwnd)}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                >
-                  <Zap size={14} strokeWidth={2} />
-                  <span>Terminate Cheat Process</span>
-                </Button>
               </div>
             ))}
           </div>

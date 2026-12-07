@@ -3,7 +3,6 @@ import { api } from '../services/api';
 import { API_BASE_URL } from '../config';
 
 const initialChecks = [
-  ['Display affinity', 'Clean', 'ok'],
   ['Tab focus', 'Focused', 'ok'],
   ['Clipboard', 'Normal', 'ok']
 ];
@@ -13,9 +12,8 @@ export function useTelemetry(session, addLog, userId, connectionId) {
   const [checks, setChecks] = useState(initialChecks);
   const [logs, setLogs] = useState([]);
   const [elapsed, setElapsed] = useState(0);
+  const [nativeDetectorStatus, setNativeDetectorStatus] = useState('Checking');
   const threatKey = useRef('');
-
-  const trust = threats.length ? 35 : 100;
 
   // SSE Watchdog Telemetry Stream
   useEffect(() => {
@@ -29,13 +27,7 @@ export function useTelemetry(session, addLog, userId, connectionId) {
         const detected = data.threats || [];
         const key = detected.map((item) => item.hwnd || item.pid).join(',');
         setThreats(detected);
-        setChecks((old) =>
-          old.map((check, index) =>
-            index === 0
-              ? [check[0], data.hasThreat ? 'Detected' : 'Clean', data.hasThreat ? 'fail' : 'ok']
-              : check
-          )
-        );
+        setNativeDetectorStatus(data.detectorDisabled ? 'Unavailable' : 'Running on backend host');
         if (key && key !== threatKey.current && detected[0]) {
           addLog?.(`Threat detected: ${detected[0].title || detected[0].path || 'Stealth window'}`, 'alert');
         }
@@ -54,7 +46,9 @@ export function useTelemetry(session, addLog, userId, connectionId) {
     if (!session) return;
     const focus = () => {
       const lost = document.hidden;
-      setChecks((old) => old.map((check, i) => (i === 1 ? [check[0], lost ? 'Lost' : 'Focused', lost ? 'fail' : 'ok'] : check)));
+      setChecks((old) => old.map((check) => (
+        check[0] === 'Tab focus' ? [check[0], lost ? 'Lost' : 'Focused', lost ? 'fail' : 'ok'] : check
+      )));
       if (lost) {
         addLog?.('Tab focus lost (switched app or tab).', 'warn');
         api.reportTelemetry({
@@ -70,7 +64,9 @@ export function useTelemetry(session, addLog, userId, connectionId) {
     const paste = (event) => {
       const text = event.clipboardData?.getData('text') || '';
       if (text.length > 30) {
-        setChecks((old) => old.map((check, i) => (i === 2 ? [check[0], 'Bulk paste', 'fail'] : check)));
+        setChecks((old) => old.map((check) => (
+          check[0] === 'Clipboard' ? [check[0], 'Bulk paste', 'fail'] : check
+        )));
         addLog?.(`Large paste detected (${text.length} characters).`, 'warn');
         api.reportTelemetry({
           roomId: session.sessionId,
@@ -88,17 +84,7 @@ export function useTelemetry(session, addLog, userId, connectionId) {
       document.removeEventListener('visibilitychange', focus);
       document.removeEventListener('paste', paste);
     };
-  }, [session, addLog]);
-
-  const killActiveThreat = useCallback(async (pid, hwnd) => {
-    try {
-      await api.killThreat({ pid, hwnd });
-      setThreats((old) => old.filter((t) => t.pid !== pid));
-      addLog?.(`Threat PID ${pid} terminated by host.`, 'system');
-    } catch (err) {
-      addLog?.(`Failed to terminate threat: ${err.message}`, 'warn');
-    }
-  }, [addLog]);
+  }, [session, addLog, userId, connectionId]);
 
   const exportAudit = useCallback(async (extraData = {}) => {
     if (!session) return;
@@ -108,8 +94,9 @@ export function useTelemetry(session, addLog, userId, connectionId) {
       role: session.role,
       authProvider: session.authProvider,
       timestamp: new Date().toISOString(),
-      finalTrustScore: `${trust}%`,
-      activeThreatsDetected: threats,
+      nativeHostDetections: threats,
+      browserChecks: checks,
+      detectionScope: 'Native detector observes only the backend host; browser checks are client-reported telemetry.',
       incidentLogs: logs,
       ...extraData
     };
@@ -121,7 +108,7 @@ export function useTelemetry(session, addLog, userId, connectionId) {
     a.click();
     URL.revokeObjectURL(url);
     addLog?.('Audit report exported.', 'info');
-  }, [session, trust, threats, logs, addLog]);
+  }, [session, threats, checks, logs, addLog]);
 
   return {
     threats,
@@ -130,8 +117,7 @@ export function useTelemetry(session, addLog, userId, connectionId) {
     setLogs,
     elapsed,
     setElapsed,
-    trust,
-    killActiveThreat,
+    nativeDetectorStatus,
     exportAudit
   };
 }

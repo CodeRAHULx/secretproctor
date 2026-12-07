@@ -32,8 +32,7 @@ export function MeetingWorkspace({ meeting }) {
         sessionId={meeting.session?.sessionId}
         elapsed={meeting.elapsed}
         threat={threat}
-        trust={meeting.trust}
-        aiConfigured={meeting.aiConfigured}
+        nativeDetectorStatus={meeting.nativeDetectorStatus}
         onCopyLink={copyRoomLink}
         linkCopied={linkCopied}
         onToggleGuard={() => {

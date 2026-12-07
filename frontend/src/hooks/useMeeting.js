@@ -6,10 +6,7 @@ import { useMedia } from './useMedia';
 import { useWebRTC } from './useWebRTC';
 import { useChat } from './useChat';
 import { useTelemetry } from './useTelemetry';
-import { useAI, SUPPORTED_LANGUAGES } from './useAI';
 import { generateBrowserFingerprint } from '../services/fingerprint';
-
-export { SUPPORTED_LANGUAGES };
 
 export function useMeeting() {
   const [session, setSession] = useState(null);
@@ -82,7 +79,6 @@ export function useMeeting() {
   const chatHook = useChat(currentRoomId, tabClientId, auth.identity);
   const rtcHook = useWebRTC(currentRoomId, tabClientId, mediaHook.localStreamRef, mediaHook.screenStreamRef);
   const telemetryHook = useTelemetry(session, addLog, userId, tabClientId);
-  const aiHook = useAI(session?.sessionId);
 
   // Server Authoritative Host Determination
   // Host is determined by PERSISTENT userId, not ephemeral tabClientId
@@ -770,29 +766,15 @@ export function useMeeting() {
     // Chat
     messages: chatHook.messages,
     sendChatMessage: chatHook.sendChatMessage,
-    toggleTranslateMessage: chatHook.toggleTranslateMessage,
-    translatedMap: chatHook.translatedMap,
-    translating: chatHook.translating,
 
     // Telemetry & Proctoring Watchdog
     threats: telemetryHook.threats,
     checks: telemetryHook.checks,
     logs: [...runtimeLogs, ...telemetryHook.logs],
     elapsed: telemetryHook.elapsed,
-    trust: telemetryHook.trust,
-    killActiveThreat: telemetryHook.killActiveThreat,
+    nativeDetectorStatus: telemetryHook.nativeDetectorStatus,
     exportAudit: () => telemetryHook.exportAudit({ participantsCount: participants.length }),
 
-    // AI Capabilities
-    myLanguage: aiHook.myLanguage,
-    setMyLanguage: aiHook.setMyLanguage,
-    translateEnabled: aiHook.translateEnabled,
-    setTranslateEnabled: aiHook.setTranslateEnabled,
-    aiMemo: aiHook.aiMemo,
-    setAiMemo: aiHook.setAiMemo,
-    memoLoading: aiHook.memoLoading,
-    generateMemo: () => aiHook.generateMemo(chatHook.messages),
-    aiConfigured: aiHook.aiConfigured,
 
     // Meeting Operations
     startInstantMeeting,

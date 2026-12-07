@@ -10,7 +10,7 @@ const ICE_SERVERS = {
     { urls: 'stun:stun4.l.google.com:19302' },
     // TURN servers for restrictive NAT/firewall environments
     // TODO: Replace with your own TURN server credentials
-    // Free TURN servers (replace in production):
+    // Replace test TURN endpoints before sharing the app beyond local development.
     {
       urls: 'turn:openrelay.metered.ca:80',
       username: 'openrelayproject',

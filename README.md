@@ -1,89 +1,103 @@
-# 🛡️ SecureMeet: AI-Shielded Technical Interview & Anti-Cheat Platform
+# SecureMeet
 
-An enterprise-grade, MVC-structured WebRTC interview conferencing platform with integrated **C++ Display Affinity Watchdog (`WDA_EXCLUDEFROMCAPTURE`)**, real-time desktop screen sharing, and browser integrity telemetry.
+SecureMeet is a local React/WebRTC meeting app backed by a Go HTTP server. The Go backend handles meeting sessions, room state, WebRTC signaling, Google sign-in, browser telemetry reports, and audit exports. The optional native C++ detector is kept separate.
 
----
-
-## 📁 Architecture & MVC Directory Structure
+## Project structure
 
 ```text
-SecureMeet/
-├── backend/                               # MVC Backend (Node.js)
-│   ├── config/
-│   │   └── config.js                      # Environment & path definitions
-│   ├── controllers/
-│   │   ├── telemetryController.js         # SSE stream & system health controller
-│   │   ├── threatController.js            # Remediation & process kill controller
-│   │   └── auditController.js             # Forensic log persistence controller
-│   ├── models/
-│   │   ├── ThreatModel.js                 # Threat entity & parsing model
-│   │   └── SessionModel.js                # Session integrity & incident state model
-│   ├── routes/
-│   │   └── apiRoutes.js                   # API route dispatcher
-│   ├── services/
-│   │   └── nativeWatchdogService.js       # Background C++ scanner service
-│   ├── package.json
-│   └── server.js                          # Backend server entry point
-│
-├── frontend/                              # MVC Frontend (WebRTC + UI)
-│   ├── public/
-│   │   ├── css/
-│   │   │   └── style.css                  # Google Meet dark-mode aesthetic
-│   │   ├── js/
-│   │   │   ├── models/
-│   │   │   │   └── MeetingModel.js        # State, streams, logs, trust score
-│   │   │   ├── views/
-│   │   │   │   └── MeetingView.js         # DOM updates, video grid, HUD rendering
-│   │   │   ├── controllers/
-│   │   │   │   └── MeetingController.js   # WebRTC, SSE consumer, anti-cheat listeners
-│   │   │   └── app.js                     # Frontend bootstrap entry point
-│   │   └── index.html                     # Meeting room UI
-│   └── package.json
-│
-├── native/                                # Native Windows C++ Engine
-│   ├── src/
-│   │   ├── display_affinity_detector.cpp  # Win32 WDA_EXCLUDEFROMCAPTURE detector
-│   │   └── display_affinity_test.cpp      # Stealth window simulator
-│   ├── bin/
-│   │   ├── display_affinity_detector.exe  # Compiled detector binary
-│   │   └── display_affinity_test.exe      # Compiled test binary
-│   └── build.bat                          # Automated C++ build script
-│
-├── package.json                           # Root project manifest
-├── README.md                              # Documentation
-└── start.bat                              # One-click launcher
+backend/
+  cmd/
+    server/
+      main.go                   # Go executable entry point
+  internal/
+    app/                        # Application lifecycle and feature handlers
+      app.go                    # State, startup, Redis lifecycle, shutdown
+      auth.go                   # Google OAuth and signed session tokens
+      sessions.go               # Meeting session endpoints
+      rooms.go                  # Room behavior, signaling, and SSE
+      telemetry.go              # Detector, browser reports, and audit exports
+      coordination.go           # Maps Redis data to in-memory app state
+      routes.go                 # Wires application handlers into the HTTP API
+      app_test.go               # Application and endpoint tests
+    config/
+      config.go                 # Environment and local .env configuration
+    domain/
+      user.go                   # User and session request types
+    httpapi/
+      server.go                 # Composes API, frontend, and middleware
+      routes.go                 # API paths and HTTP-method mapping
+    middleware/
+      cors.go                   # CORS policy
+    service/
+      passcode.go               # Passcode hashing
+      token.go                  # Signed token creation and verification
+      google_oauth.go           # Google OAuth token exchange/profile lookup
+    storage/
+      redis.go                  # Redis connection, locks, persistence, and pub/sub
+    utils/
+      http.go                   # Bounded JSON request/response helpers
+      values.go                 # Shared values and ID generation
+    validation/
+      meeting.go                # Meeting code and passcode validation
+go.mod                          # Go module and dependencies
+frontend/                 # React browser client
+native/                   # Optional C++ host detector
 ```
 
----
+The directories contain real Go packages with package boundaries that match
+their responsibilities. `internal/app` owns application state and coordinates
+its feature handlers; HTTP composition and route registration, CORS, configuration,
+domain request types, storage connection setup, passcode service, validation,
+and shared HTTP/value helpers are separate packages. The `internal` boundary
+keeps implementation packages private to this module.
 
-## 🚀 How to Run
+## Run locally
 
-### Option 1: Quick Launch (Windows)
-Double-click `start.bat` or run:
-```cmd
-cd SecureMeet
-start.bat
-```
+Requirements: Go 1.23+, Node.js/npm for the React development server, and optionally Docker for Redis.
 
-### Option 2: Manual Start
-```cmd
-cd SecureMeet
-node backend/server.js
-```
+1. Copy `.env.example` to `.env`. The Go server reads this local file; Google credentials are optional.
+2. Start the Go API from the project root:
 
-Then open your browser to:
-👉 **`http://localhost:3000`**
-
----
-
-## 🧪 How to Test Cheat Detection
-
-1. Join the meeting on **`http://localhost:3000`** and click **"Share Screen"**.
-2. Open a separate Command Prompt and run the stealth test window:
-   ```cmd
-   SecureMeet\native\bin\display_affinity_test.exe
+   ```powershell
+   go run ./backend/cmd/server
    ```
-3. **Observation**:
-   - The green text window is visible on your screen, but **invisible** in the screen share capture feed.
-   - **SecureMeet's Native Watchdog** instantly detects the stealth window, triggers a **Red Alert**, drops the candidate's Trust Score to 35%, and displays the PID, executable path, and window title.
-4. Click **"⚡ Terminate Cheat Process"** on the dashboard to kill the stealth window directly from the web interface.
+
+3. In another terminal, install frontend dependencies and start Vite:
+
+   ```powershell
+   npm ci --prefix frontend
+   npm run dev --prefix frontend
+   ```
+
+Open `http://localhost:5173`; Vite proxies `/api` to the Go server at `http://localhost:3000`.
+
+Build the frontend and serve it from Go when needed:
+
+```powershell
+npm run build --prefix frontend
+go run ./backend/cmd/server
+```
+
+The Go server serves `frontend/dist` when it exists.
+
+## Optional Redis
+
+The backend runs without Redis using in-memory meeting state. To keep state shared between local backend processes, start Redis with Docker Compose and set `REDIS_URL=redis://localhost:6379/0` in `.env`:
+
+```powershell
+docker compose up -d redis
+```
+
+Stop it with `docker compose down`.
+
+## Integrity monitoring scope
+
+- Browser checks (tab visibility and paste events) run in the frontend and are sent as client-reported telemetry. A server cannot inspect a remote participant's browser or device, and a participant can alter or disable client checks.
+- The native C++ detector scans only the machine running the Go backend. It is optional and is not a remote-device scanner.
+- Reports are signals, not proof of cheating. The backend does not terminate operating-system processes.
+
+## Notes
+
+- The project is currently intended for local development; deployment configurations have been removed.
+- Google sign-in works only when its OAuth client settings are supplied. Guest meeting flows do not require Google credentials.
+- WebRTC uses peer-to-peer signaling and does not include a media server or TURN service.

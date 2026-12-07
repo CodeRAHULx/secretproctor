@@ -3,7 +3,6 @@ import { Button } from '../../common/Button';
 import {
   Copy,
   Check,
-  Sparkles,
   LayoutDashboard,
   Shield,
   ShieldAlert
@@ -21,8 +20,7 @@ export function MeetingTopbar({
   sessionId,
   elapsed,
   threat,
-  trust,
-  aiConfigured,
+  nativeDetectorStatus,
   onCopyLink,
   linkCopied,
   onToggleGuard,
@@ -54,13 +52,6 @@ export function MeetingTopbar({
       </div>
 
       <div className="topbar-right">
-        {aiConfigured && (
-          <span className="ai-badge" title="Gemini AI & Real-time translation active" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-            <Sparkles size={14} strokeWidth={2} />
-            <span>AI Active</span>
-          </span>
-        )}
-
         <button
           className="btn-host-dashboard-top"
           onClick={onToggleHostDashboard}
@@ -74,11 +65,10 @@ export function MeetingTopbar({
         <button
           className={`proctor-tool-badge ${threat ? 'threat-active' : 'normal'}`}
           onClick={onToggleGuard}
-          title="Click to view watchdog telemetry"
+          title="View native-host detections and client-reported browser telemetry"
         >
           <span className="proctor-status-dot" />
-          <span>{threat ? 'Threat Detected' : 'Proctor Active'}</span>
-          <strong>{trust}%</strong>
+          <span>{threat ? 'Host Detection' : `Native: ${nativeDetectorStatus}`}</span>
         </button>
       </div>
     </header>
